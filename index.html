@@ -934,6 +934,34 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
     print-color-adjust: exact !important;
   }
 }
+
+/* ===== MODULE CHAUFFEURS RICHOBOND ===== */
+.rb-badge{background:#fff;border:1.8px solid #111;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;position:relative;font-family:'Plus Jakarta Sans',Arial,sans-serif;color:#222;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.rb-band{display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;font-weight:800;letter-spacing:.08em;text-transform:uppercase;flex-shrink:0;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.rb-band .rb-logo{background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;padding:2px 6px;box-sizing:border-box;}
+.rb-band .rb-logo img{max-width:100%;max-height:100%;object-fit:contain;display:block;}
+.rb-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;box-sizing:border-box;overflow:hidden;background:#fff;}
+.rb-name{font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em;}
+.rb-role{color:#5a5a5a;font-weight:600;border-left:3px solid;padding-left:6px;line-height:1.2;letter-spacing:.05em;text-transform:uppercase;align-self:flex-start;}
+.rb-pill{align-self:flex-start;display:inline-flex;align-items:center;gap:.6em;background:#f5f5f7;border:1px solid #e6e6ea;border-radius:6px;white-space:nowrap;max-width:100%;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.rb-pill b{font-weight:800;text-transform:uppercase;letter-spacing:.03em;}
+.rb-pill span{font-weight:800;color:#111;letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis;}
+.rb-qr{position:absolute;background:#fff;border:1px solid #ddd;border-radius:5px;padding:2px;box-sizing:border-box;}
+.rb-page{position:relative;width:210mm;height:297mm;background:#fff;margin:20px auto;box-shadow:0 0 20px rgba(0,0,0,0.3);overflow:hidden;page:rb;}
+.rb-swatch{width:30px;height:30px;border-radius:8px;border:2px solid transparent;cursor:pointer;box-sizing:border-box;}
+.rb-swatch.active{border-color:var(--c-text);box-shadow:0 0 0 2px var(--c-surface) inset;}
+.rb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px;}
+.rb-modal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;}
+.rb-mini-input{background:var(--c-surface);border:1.5px solid var(--c-border);border-radius:6px;color:var(--c-text);padding:6px 8px;font-family:var(--font);font-size:0.85rem;outline:none;width:70px;}
+@page rb{size:A4;margin:0;}
+@media print{
+  body.rb-printing > *:not(#rb-print-modal){display:none !important;}
+  body.rb-printing #rb-print-modal{position:static !important;display:block !important;background:none !important;backdrop-filter:none !important;padding:0 !important;}
+  body.rb-printing #rb-print-modal .modal-box{max-height:none !important;overflow:visible !important;box-shadow:none !important;max-width:none !important;width:auto !important;border-radius:0 !important;animation:none !important;padding:0 !important;}
+  body.rb-printing #rb-print-modal .modal-body{padding:0 !important;}
+  body.rb-printing .rb-page{margin:0 !important;box-shadow:none !important;break-after:page;page-break-after:always;}
+  body.rb-printing .rb-page:last-child{break-after:auto;page-break-after:auto;}
+}
 </style>
 </head>
 <body>
@@ -978,7 +1006,7 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
       <div class="sidebar-logo">🏷</div>
       <div>
         <div class="sidebar-title">BadgeMaster</div>
-        <div class="sidebar-version">Pro Edition v6.2 - Vendeur Marque FIX</div>
+        <div class="sidebar-version">Pro Edition v6.5 - Chauffeurs RICHOBOND</div>
       </div>
     </div>
 
@@ -991,6 +1019,7 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
       <div class="nav-item" onclick="showPage('all-badges',this)"><span class="nav-icon">📋</span> Tous les badges <span class="nav-badge" id="badges-count">0</span></div>
       <div class="nav-item" onclick="showPage('visitors',this)"><span class="nav-icon">🪪</span> Badges Visiteurs <span class="nav-badge" id="visitors-count" style="background:#ff8f00;">0</span></div>
       <div class="nav-item" onclick="showPage('vendeurs',this)" style="background:rgba(26,86,176,0.08);"><span class="nav-icon">🏷️</span> Badges Vendeurs <span class="nav-badge" id="vendeurs-count" style="background:#1a56b0;">0</span></div>
+      <div class="nav-item" onclick="showPage('richobond',this)" style="background:rgba(230,81,0,0.08);"><span class="nav-icon">🚛</span> Chauffeurs RICHOBOND <span class="nav-badge" id="rb-count" style="background:#e65100;">0</span></div>
       <div class="nav-item" onclick="showPage('journal',this)"><span class="nav-icon">📋</span> Journal des visites</div>
     </div>
 
@@ -1582,6 +1611,60 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
         </div>
       </div>
 
+      <!-- ========== CHAUFFEURS RICHOBOND ========== -->
+      <div class="page" id="page-richobond">
+        <div class="page-header">
+          <div class="page-header-left">
+            <div class="page-title">🚛 Badges Chauffeurs — Transport RICHOBOND</div>
+            <div class="page-subtitle"><span id="rb-total">0</span> chauffeur(s) · Société de transport sur bande · chauffeur, matricule camion, téléphone</div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('rb-import-file').click()">📥 Import Excel</button>
+            <button class="btn btn-ghost btn-sm" onclick="rbExportExcel()">📊 Export Excel</button>
+            <button class="btn btn-primary btn-sm" onclick="rbOpenModal()">+ Nouveau chauffeur</button>
+          </div>
+          <input type="file" id="rb-import-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="rbImportExcel(event)">
+        </div>
+
+        <div class="vendeur-stats">
+          <div class="vendeur-stat" style="border-top-color:#e65100;">
+            <div style="font-size:1.6rem;">🚛</div>
+            <div class="stat-number" id="rb-stat-total" style="color:#e65100;">0</div>
+            <div class="stat-label">Chauffeurs</div>
+          </div>
+          <div class="vendeur-stat" style="border-top-color:#1a56b0;">
+            <div style="font-size:1.6rem;">🔢</div>
+            <div class="stat-number" id="rb-stat-plates" style="color:#1a56b0;">0</div>
+            <div class="stat-label">Camions</div>
+          </div>
+          <div class="vendeur-stat" style="border-top-color:#00c87c;">
+            <div style="font-size:1.6rem;">🖨️</div>
+            <div class="stat-number" id="rb-stat-print" style="color:#00c87c;">0</div>
+            <div class="stat-label">Sélectionnés</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-body" style="padding:14px 16px;">
+            <div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input type="text" class="search-box" id="rb-search" placeholder="🔍 Rechercher chauffeur, matricule, téléphone..." oninput="rbLoad()" style="flex:1;min-width:180px;padding:10px 14px;background:var(--c-surface2);border:1.5px solid var(--c-border);border-radius:8px;color:var(--c-text);">
+              <button class="btn btn-ghost btn-sm" onclick="rbSelectAll()">☑ Tout</button>
+              <button class="btn btn-info btn-sm" onclick="rbPrintSelected()">🖨️ Imprimer sélection</button>
+              <button class="btn btn-accent btn-sm" onclick="rbPrintAll()">📄 Planche A4</button>
+              <button class="btn btn-danger btn-sm" onclick="rbDeleteSelected()">🗑️</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="rb-grid" class="rb-grid"></div>
+        <div id="rb-empty" class="empty-state" style="display:none;">
+          <div class="empty-icon">🚛</div>
+          <div class="empty-title">Aucun badge chauffeur</div>
+          <div class="empty-desc">Créez un badge par chauffeur : société de transport sur la bande, nom du chauffeur, matricule du camion et téléphone (marchandises RICHOBOND).</div>
+          <button class="btn btn-primary btn-sm" onclick="rbOpenModal()">+ Créer le premier chauffeur</button>
+        </div>
+      </div>
+
       <!-- ========== SETTINGS ========== -->
       <div class="page" id="page-settings">
         <div class="page-header">
@@ -2154,6 +2237,137 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
 <!-- ============================================================
      JAVASCRIPT
      ============================================================ -->
+<!-- Modal Chauffeur RICHOBOND -->
+<div class="modal-overlay" id="rb-modal">
+  <div class="modal-box" style="max-width:980px;">
+    <div class="modal-handle"></div>
+    <div class="modal-header" style="background:linear-gradient(135deg,#e65100,#ff8f00);color:white;">
+      <h3 id="rb-modal-title" style="color:white;">🚛 Nouveau chauffeur</h3>
+      <span class="modal-close" onclick="rbCloseModal()" style="color:white;">×</span>
+    </div>
+    <div class="modal-body">
+      <div class="rb-modal-grid">
+        <div>
+          <div class="form-group">
+            <label>🏢 Société de transport * (affichée sur la bande)</label>
+            <input type="text" id="rb-company" placeholder="Ex : TRANSPORT ALAMI" oninput="rbUpdatePreview()" style="font-weight:800;letter-spacing:.05em;">
+          </div>
+          <div class="form-group">
+            <label>📦 Marchandises de (client)</label>
+            <input type="text" id="rb-client" value="RICHOBOND" placeholder="RICHOBOND" oninput="rbUpdatePreview()">
+          </div>
+          <div class="form-group">
+            <label>👤 Nom du chauffeur *</label>
+            <input type="text" id="rb-driver" placeholder="Ex : Mohamed BOUSSOUF" oninput="rbUpdatePreview()">
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>🚛 Matricule camion *</label>
+              <input type="text" id="rb-plate" placeholder="Ex : 12345-A-6" oninput="rbUpdatePreview()">
+            </div>
+            <div class="form-group">
+              <label>📞 Téléphone</label>
+              <input type="text" id="rb-phone" placeholder="Ex : 06 12 34 56 78" oninput="rbUpdatePreview()">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>📐 Format</label>
+            <div class="option-group" id="rb-format-group">
+              <div class="option-btn active" data-fmt="cr80" onclick="rbSelectFormat('cr80',this)">💳 CR80</div>
+              <div class="option-btn" data-fmt="cr79" onclick="rbSelectFormat('cr79',this)">🪪 CR79</div>
+              <div class="option-btn" data-fmt="cr100" onclick="rbSelectFormat('cr100',this)">📄 CR100</div>
+              <div class="option-btn" data-fmt="custom85x90" onclick="rbSelectFormat('custom85x90',this)">🪪 8.5×9</div>
+              <div class="option-btn" data-fmt="custom" onclick="rbSelectFormat('custom',this)">✏️ Perso.</div>
+              <div class="option-btn" data-fmt="compact" onclick="rbSelectFormat('compact',this)">🏷️ Compact</div>
+            </div>
+            <div id="rb-custom-panel" style="display:none;margin-top:10px;background:var(--c-surface2);border:1.5px solid var(--c-primary);border-radius:var(--radius-sm);padding:12px 14px;">
+              <div style="font-size:0.75rem;font-weight:700;color:var(--c-primary);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.05em;">📐 Dimensions personnalisées (20–300 mm)</div>
+              <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+                <label style="font-size:0.72rem;color:var(--c-text-muted);font-weight:600;">Largeur (mm)</label>
+                <input type="number" id="rb-cw" class="rb-mini-input" min="20" max="300" step="0.5" value="85" oninput="rbCustomChange()">
+                <label style="font-size:0.72rem;color:var(--c-text-muted);font-weight:600;">Hauteur (mm)</label>
+                <input type="number" id="rb-ch" class="rb-mini-input" min="20" max="300" step="0.5" value="54" oninput="rbCustomChange()">
+              </div>
+            </div>
+            <div id="rb-compact-panel" style="display:none;margin-top:10px;background:var(--c-surface2);border:1.5px solid var(--c-primary);border-radius:var(--radius-sm);padding:12px 14px;">
+              <div style="font-size:0.75rem;font-weight:700;color:var(--c-primary);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.05em;">🏷️ Badge compact — dimensions ajustables</div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <label style="font-size:0.72rem;color:var(--c-text-muted);font-weight:600;width:86px;flex-shrink:0;">Largeur (mm)</label>
+                  <input type="range" id="rb-compact-w-range" min="70" max="80" step="0.5" value="75" style="flex:1;" oninput="rbCompactChange('wr')">
+                  <input type="number" id="rb-compact-w" class="rb-mini-input" min="70" max="80" step="0.5" value="75" oninput="rbCompactChange('wn')" onchange="rbCompactChange('wn',true)">
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <label style="font-size:0.72rem;color:var(--c-text-muted);font-weight:600;width:86px;flex-shrink:0;">Hauteur (mm)</label>
+                  <input type="range" id="rb-compact-h-range" min="25" max="35" step="0.5" value="30" style="flex:1;" oninput="rbCompactChange('hr')">
+                  <input type="number" id="rb-compact-h" class="rb-mini-input" min="25" max="35" step="0.5" value="30" oninput="rbCompactChange('hn')" onchange="rbCompactChange('hn',true)">
+                </div>
+                <div style="font-size:0.7rem;color:var(--c-text-muted);">Plages autorisées : largeur 70–80 mm · hauteur 25–35 mm</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>🎨 Couleur de la bande</label>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;" id="rb-swatches"></div>
+          </div>
+
+          <div class="form-group">
+            <label>🖼️ Logo (optionnel — affiché sur la bande dans un carré blanc)</label>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <div id="rb-logo-preview" style="width:60px;height:60px;border:2px dashed var(--c-border2);border-radius:10px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden;"><span style="opacity:.3;font-size:1.3rem;">🏢</span></div>
+              <button class="btn btn-ghost btn-sm" onclick="document.getElementById('rb-logo-file').click()">📁 Importer</button>
+              <button class="btn btn-ghost btn-sm" onclick="rbClearLogo()">🗑️ Effacer</button>
+              <input type="file" id="rb-logo-file" accept="image/*" style="display:none" onchange="rbLogoUpload(event)">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>🔠 Taille du texte : <span id="rb-scale-lbl">100%</span></label>
+            <input type="range" id="rb-scale" min="70" max="140" step="5" value="100" style="width:100%;" oninput="rbUpdatePreview()">
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;cursor:pointer;">
+            <input type="checkbox" id="rb-qr" checked onchange="rbUpdatePreview()" style="width:18px;height:18px;"> Afficher un QR code (chauffeur · camion · téléphone)
+          </label>
+        </div>
+
+        <div>
+          <div style="font-size:0.8rem;font-weight:800;color:#e65100;margin-bottom:12px;">🖼️ Aperçu — <span id="rb-format-display">CR80</span></div>
+          <div style="display:flex;justify-content:center;padding:18px;background:repeating-conic-gradient(rgba(128,128,128,0.08) 0% 25%,transparent 0% 50%) 0 0/20px 20px;border-radius:14px;border:2px dashed #e65100;overflow:auto;">
+            <div id="rb-preview"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="rbCloseModal()">Annuler</button>
+      <button class="btn btn-primary" onclick="rbSave()" style="background:#e65100;font-weight:800;padding:12px 28px;font-size:1rem;">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Impression Chauffeurs RICHOBOND -->
+<div class="modal-overlay" id="rb-print-modal">
+  <div class="modal-box print-modal-box" style="max-width:min(95vw,980px)!important;">
+    <div class="modal-handle"></div>
+    <div class="modal-header no-print">
+      <h3>🖨️ Impression Badges Chauffeurs</h3>
+      <span class="modal-close" onclick="closeModal('rb-print-modal')">×</span>
+    </div>
+    <div class="modal-body">
+      <div class="no-print">
+        <div class="btn-group print-ctrl" style="margin-bottom:14px;">
+          <button class="btn btn-success btn-sm" onclick="rbPrint()">🖨️ Imprimer</button>
+          <button class="btn btn-pdf btn-sm" onclick="rbExportPDF()">📄 Export PDF</button>
+          <span id="rb-print-count" style="font-size:0.78rem;color:var(--c-text-muted);margin-left:auto;"></span>
+        </div>
+      </div>
+      <div id="rb-print-content"></div>
+    </div>
+  </div>
+</div>
+
 <script>
 (function(){
   var db = null;
@@ -2251,7 +2465,7 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
 
   // ---- DB ----
   function initDB(){
-    var req = indexedDB.open('MtarabetBadgeMasterV5', 3); // v3 : store settings
+    var req = indexedDB.open('MtarabetBadgeMasterV5', 4); // v4 : store chauffeurs RICHOBOND
     req.onerror = function(e){
       showToast('Erreur DB : ' + (e.target.error ? e.target.error.message : 'inconnue') + ' — Rechargez la page (F5).', 'error');
     };
@@ -2265,6 +2479,7 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
       refreshAll();
       loadAllVisitors && loadAllVisitors();
       updateVisitorStats && updateVisitorStats();
+      try{ rbLoad(); }catch(err){}
     };
     req.onupgradeneeded = function(e){
       var d = e.target.result;
@@ -2295,6 +2510,12 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
           d.createObjectStore('settings', {keyPath:'key'});
         }
       }
+      // --- Migration v3 → v4 : store chauffeurs RICHOBOND (données existantes conservées) ---
+      if(oldVersion < 4){
+        if(!d.objectStoreNames.contains('chauffeurs')){
+          d.createObjectStore('chauffeurs', {keyPath:'id', autoIncrement:true});
+        }
+      }
     };
   }
 
@@ -2306,14 +2527,14 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
       var n=e.target.result;
       document.getElementById('stat-events').textContent=n;
       var bnBadge=document.getElementById('bn-events-count');
-      if(n>0){ bnBadge.style.display='block'; bnBadge.textContent=n; } else { bnBadge.style.display='none'; }
+      if(bnBadge){ if(n>0){ bnBadge.style.display='block'; bnBadge.textContent=n; } else { bnBadge.style.display='none'; } }
     };
     tx.objectStore('badges').count().onsuccess=function(e){
       var n=e.target.result;
       document.getElementById('stat-badges').textContent=n;
       document.getElementById('badges-count').textContent=n;
       var bnBadge=document.getElementById('bn-badges-count');
-      if(n>0){ bnBadge.style.display='block'; bnBadge.textContent=n; } else { bnBadge.style.display='none'; }
+      if(bnBadge){ if(n>0){ bnBadge.style.display='block'; bnBadge.textContent=n; } else { bnBadge.style.display='none'; } }
     };
     tx.objectStore('imports').count().onsuccess=function(e){ /* stat-imports removed */ };
     tx.objectStore('badges').getAll().onsuccess=function(e){ document.getElementById('stat-photos').textContent=e.target.result.filter(b=>b.photo).length; };
@@ -2346,6 +2567,7 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
     if(pageId==='import-excel') loadImportsHistory();
     if(pageId==='visitors'){ loadAllVisitors && loadAllVisitors(); updateVisitorStats && updateVisitorStats(); }
     if(pageId==='journal'){ loadJournal && loadJournal(); }
+    if(pageId==='richobond'){ try{ rbLoad(); }catch(err){} }
     if(pageId==='settings'){ loadSettings(); updateDbInfo(); }
     if(pageId==='create-badge'){
       // Pré-remplir org/logo si formulaire vide (nouveau badge)
@@ -3138,9 +3360,11 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
   };
 
   // ---- Data Export/Import ----
+  function rbStores(){ var a=['events','badges','imports','visitors']; if(db && db.objectStoreNames.contains('chauffeurs')) a.push('chauffeurs'); return a; }
   window.exportAllData=function(){
-    var tx=db.transaction(['events','badges','imports','visitors'],'readonly');
+    var tx=db.transaction(rbStores(),'readonly');
     var data={};
+    if(db.objectStoreNames.contains('chauffeurs')) tx.objectStore('chauffeurs').getAll().onsuccess=e=>{ data.chauffeurs=e.target.result; };
     tx.objectStore('events').getAll().onsuccess=e=>{ data.events=e.target.result; };
     tx.objectStore('badges').getAll().onsuccess=e=>{ data.badges=e.target.result; };
     tx.objectStore('imports').getAll().onsuccess=e=>{ data.imports=e.target.result; };
@@ -3156,12 +3380,13 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
     var r=new FileReader();
     r.onload=function(ev){
       var data=JSON.parse(ev.target.result);
-      var tx=db.transaction(['events','badges','imports','visitors'],'readwrite');
+      var tx=db.transaction(rbStores(),'readwrite');
+      if(db.objectStoreNames.contains('chauffeurs')) (data.chauffeurs||[]).forEach(o=>{ delete o.id; tx.objectStore('chauffeurs').add(o); });
       (data.events||[]).forEach(o=>{ delete o.id; tx.objectStore('events').add(o); });
       (data.badges||[]).forEach(o=>{ delete o.id; tx.objectStore('badges').add(o); });
       (data.imports||[]).forEach(o=>{ delete o.id; tx.objectStore('imports').add(o); });
       (data.visitors||[]).forEach(o=>{ delete o.id; tx.objectStore('visitors').add(o); });
-      tx.oncomplete=function(){ refreshAll(); loadAllVisitors(); updateVisitorStats(); showToast('Import réussi ✅'); };
+      tx.oncomplete=function(){ refreshAll(); loadAllVisitors(); updateVisitorStats(); try{ rbLoad(); }catch(err){} showToast('Import réussi ✅'); };
     };
     r.readAsText(f);
   };
@@ -3246,7 +3471,7 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
     var el = document.getElementById('settings-db-info');
     if(!el || !db) return;
     var counts = {};
-    var stores = ['events','badges','visitors','imports'];
+    var stores = ['events','badges','visitors','imports','chauffeurs'];
     var remaining = stores.length;
     stores.forEach(function(store){
       if(!db.objectStoreNames.contains(store)){ counts[store]=0; remaining--; if(!remaining) render(); return; }
@@ -3257,7 +3482,7 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
       };
     });
     function render(){
-      el.textContent = 'Événements: '+(counts.events||0)+' · Badges: '+(counts.badges||0)+' · Visiteurs: '+(counts.visitors||0)+' · Imports: '+(counts.imports||0);
+      el.textContent = 'Événements: '+(counts.events||0)+' · Badges: '+(counts.badges||0)+' · Visiteurs: '+(counts.visitors||0)+' · Imports: '+(counts.imports||0)+' · Chauffeurs: '+(counts.chauffeurs||0);
     }
   }
 
@@ -3265,16 +3490,17 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
   window.clearAllData=async function(){
     var ok = await showConfirm({
       title: 'Effacer toutes les données ?',
-      message: 'Tous les événements, badges, visiteurs et imports seront définitivement supprimés. Exportez une sauvegarde avant si nécessaire.',
+      message: 'Tous les événements, badges, visiteurs, chauffeurs et imports seront définitivement supprimés. Exportez une sauvegarde avant si nécessaire.',
       okText: 'Tout effacer',
       type: 'danger',
       icon: '💥'
     });
     if(ok){
-      var tx=db.transaction(['events','badges','imports','visitors'],'readwrite');
+      var tx=db.transaction(rbStores(),'readwrite');
+      if(db.objectStoreNames.contains('chauffeurs')) tx.objectStore('chauffeurs').clear();
       tx.objectStore('events').clear(); tx.objectStore('badges').clear();
       tx.objectStore('imports').clear(); tx.objectStore('visitors').clear();
-      tx.oncomplete=function(){ refreshAll(); loadAllVisitors(); updateVisitorStats(); showToast('Données effacées'); };
+      tx.oncomplete=function(){ refreshAll(); loadAllVisitors(); updateVisitorStats(); try{ rbLoad(); }catch(err){} showToast('Données effacées'); };
     }
   };
 
@@ -4620,6 +4846,473 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
   //  Patch refreshAll pour inclure visiteurs (original)
   // ====================================================================
   function refreshAll(){ loadEvents(); loadAllBadges(); updateStats(); try{ loadVendeurs(); }catch(e){} }
+
+  // ====================================================================
+  //  MODULE CHAUFFEURS RICHOBOND
+  //  Badge : société sur bande · nom chauffeur · matricule camion · téléphone
+  //  Mêmes formats que le reste de l'application (CR80, CR79, CR100, 8.5×9, Perso, Compact)
+  // ====================================================================
+  var RB_STORE = 'chauffeurs';
+  var RB_MM = 3.7795;
+  var RB_COLORS = ['#1a56b0','#0d47a1','#c62828','#e65100','#2e7d32','#212121'];
+  var RB_DEFAULTS = { client:'RICHOBOND', color:'#1a56b0', format:'cr80', customW:85, customH:54, compactW:75, compactH:30, textScale:100, showQR:true };
+  var rbEditId = null;
+  var rbLogo = '';
+  var rbColor = '#1a56b0';
+  var rbFormat = 'cr80';
+  var rbSelected = new Set();
+  var rbPrintList = [];
+
+  function rbHasStore(){ return !!(db && db.objectStoreNames.contains(RB_STORE)); }
+  function rbEl(id){ return document.getElementById(id); }
+  function rbLoadDefaults(){
+    var d = Object.assign({}, RB_DEFAULTS);
+    try{ var s = JSON.parse(localStorage.getItem('rbDefaults')||'null'); if(s) Object.assign(d, s); }catch(e){}
+    return d;
+  }
+  function rbSaveDefaults(f){
+    try{
+      localStorage.setItem('rbDefaults', JSON.stringify({
+        client:f.client, color:f.color, format:f.format, customW:f.customW, customH:f.customH,
+        compactW:f.compactW, compactH:f.compactH, textScale:f.textScale, showQR:f.showQR
+      }));
+    }catch(e){}
+  }
+
+  // ---- Dimensions (px) selon le format ----
+  function rbDims(f){
+    var fmt = f.format || 'cr80';
+    if(fmt==='cr79') return {w:394,h:269};
+    if(fmt==='cr100') return {w:392,h:592};
+    if(fmt==='custom85x90') return {w:321,h:340};
+    if(fmt==='custom'){
+      return {w:Math.round(clampMm(f.customW,20,300,85)*RB_MM), h:Math.round(clampMm(f.customH,20,300,54)*RB_MM)};
+    }
+    if(fmt==='compact'){
+      return {w:Math.round(clampMm(f.compactW,COMPACT_LIMITS.wMin,COMPACT_LIMITS.wMax,75)*RB_MM),
+              h:Math.round(clampMm(f.compactH,COMPACT_LIMITS.hMin,COMPACT_LIMITS.hMax,30)*RB_MM)};
+    }
+    return {w:342,h:216};
+  }
+  function rbFormatLabel(f){
+    var d = rbDims(f), fmt = f.format||'cr80';
+    var mm = (fmt==='custom'||fmt==='compact') ? (' · '+(Math.round(d.w/RB_MM*10)/10)+'×'+(Math.round(d.h/RB_MM*10)/10)+' mm') : '';
+    var names = {cr80:'CR80', cr79:'CR79', cr100:'CR100', custom85x90:'8.5×9 cm', custom:'Personnalisé', compact:'Compact'};
+    return (names[fmt]||fmt)+mm;
+  }
+
+  // ---- Construction du badge (HTML) ----
+  function rbQrText(v){
+    return (v.company||'')+'|CLIENT:'+(v.client||'')+'|CHAUFFEUR:'+(v.driver||'')+'|CAMION:'+(v.plate||'')+'|TEL:'+(v.phone||'');
+  }
+  function buildRichobondHTML(v, withQR){
+    var d = rbDims(v), w = d.w, h = d.h;
+    var color = v.color || '#1a56b0';
+    var k = (parseInt(v.textScale,10)||100)/100;
+    var company = (v.company||'SOCIÉTÉ DE TRANSPORT').toUpperCase();
+    var bh = Math.round(Math.min(h*0.26, w*0.2));
+    var hb = h - bh;
+    var pad = Math.max(5, Math.round(Math.min(w,h)*0.05));
+    var showQR = (v.showQR !== false) && withQR !== false;
+    var q = showQR ? Math.round(Math.min(hb*0.42, w*0.2)) : 0;
+    var avail = hb - 2*pad;
+    var tall = h > w*1.2;
+    var nf = Math.min(avail*0.2, w*(tall?0.078:0.075)) * k;
+    var lf = Math.max(5, nf*0.42);
+    var vf = Math.max(6, nf*(tall?0.72:0.78));
+    var logoH = Math.round(bh*0.68);
+    var logoBoxW = v.logo ? Math.round(w*0.28) : 0;
+    var bf = Math.min(bh*0.46, w*0.085) * k;
+    var maxTextW = w*0.92 - (v.logo ? logoBoxW+8 : 0);
+    bf = Math.max(6, Math.min(bf, maxTextW/(company.length*0.72)));
+    var pillMax = q ? ('calc(100% - '+(q+Math.round(pad*1.2))+'px)') : '100%';
+    var driver = v.driver || 'Nom du chauffeur';
+    var plate = v.plate || '— — —';
+    var phone = v.phone || '';
+    var pillPad = Math.max(2, Math.round(vf*0.28))+'px '+Math.max(4, Math.round(vf*0.5))+'px';
+    var logoHtml = v.logo
+      ? '<div class="rb-logo" style="height:'+logoH+'px;max-width:'+logoBoxW+'px;"><img src="'+v.logo+'" alt=""></div>' : '';
+    var pills = '<div class="rb-pill" style="font-size:'+vf+'px;padding:'+pillPad+';max-width:'+pillMax+';"><b style="color:'+color+';font-size:'+(lf*1.05)+'px;">Matricule</b><span>'+escapeHTML(plate)+'</span></div>';
+    if(phone) pills += '<div class="rb-pill" style="font-size:'+vf+'px;padding:'+pillPad+';max-width:'+pillMax+';"><b style="color:'+color+';font-size:'+(lf*1.05)+'px;">Tél.</b><span>'+escapeHTML(phone)+'</span></div>';
+    var qrBox = q ? '<div class="rb-qr" data-qr="'+encodeURIComponent(rbQrText(v))+'" data-size="'+(q-6)+'" style="width:'+q+'px;height:'+q+'px;right:'+Math.round(pad*0.8)+'px;bottom:'+Math.round(pad*0.8)+'px;"></div>' : '';
+    return '<div class="rb-badge" style="width:'+w+'px;height:'+h+'px;">'
+      + '<div class="rb-band" style="height:'+bh+'px;background:'+color+';font-size:'+bf+'px;">'+logoHtml+'<span>'+escapeHTML(company)+'</span></div>'
+      + '<div class="rb-body" style="padding:'+pad+'px;">'
+        + '<div class="rb-name" style="font-size:'+nf+'px;color:'+color+';">'+escapeHTML(driver)+'</div>'
+        + '<div class="rb-role" style="font-size:'+lf+'px;border-left-color:'+color+';">'+(v.client ? 'Transport '+escapeHTML(v.client) : 'Chauffeur')+'</div>'
+        + pills
+      + '</div>'
+      + qrBox
+    + '</div>';
+  }
+  window.buildRichobondHTML = buildRichobondHTML;
+
+  function rbScaled(html, w, h, maxW){
+    var s = Math.min(1, maxW/w);
+    return '<div style="width:'+Math.round(w*s)+'px;height:'+Math.round(h*s)+'px;overflow:hidden;">'
+      + '<div style="width:'+w+'px;height:'+h+'px;transform:scale('+s+');transform-origin:0 0;">'+html+'</div></div>';
+  }
+  function rbRenderQR(div, text, size){
+    div.innerHTML = '';
+    try{ new QRCode(div,{text:text,width:size,height:size,correctLevel:QRCode.CorrectLevel.M}); }catch(e){ return; }
+    setTimeout(function(){
+      var c = div.querySelector('canvas'); if(!c) return;
+      var img = document.createElement('img');
+      img.src = c.toDataURL('image/png');
+      img.style.cssText = 'width:100%;height:100%;display:block;';
+      div.innerHTML = ''; div.appendChild(img);
+    }, 30);
+  }
+  function rbRenderQRs(root){
+    if(!root) return;
+    root.querySelectorAll('.rb-qr[data-qr]').forEach(function(div){
+      rbRenderQR(div, decodeURIComponent(div.getAttribute('data-qr')), parseInt(div.getAttribute('data-size'),10)||40);
+    });
+  }
+
+  // ---- Formulaire ----
+  function rbReadForm(){
+    var $ = rbEl;
+    return {
+      company: ($('rb-company').value||'').trim(),
+      client: ($('rb-client').value||'').trim(),
+      driver: ($('rb-driver').value||'').trim(),
+      plate: ($('rb-plate').value||'').trim(),
+      phone: ($('rb-phone').value||'').trim(),
+      logo: rbLogo,
+      color: rbColor,
+      format: rbFormat,
+      customW: clampMm($('rb-cw').value,20,300,85),
+      customH: clampMm($('rb-ch').value,20,300,54),
+      compactW: clampMm($('rb-compact-w').value,COMPACT_LIMITS.wMin,COMPACT_LIMITS.wMax,75),
+      compactH: clampMm($('rb-compact-h').value,COMPACT_LIMITS.hMin,COMPACT_LIMITS.hMax,30),
+      textScale: parseInt($('rb-scale').value,10)||100,
+      showQR: $('rb-qr').checked
+    };
+  }
+  function rbFillForm(v){
+    var $ = rbEl;
+    $('rb-company').value = v.company||'';
+    $('rb-client').value = (v.client===undefined) ? 'RICHOBOND' : v.client;
+    $('rb-driver').value = v.driver||'';
+    $('rb-plate').value = v.plate||'';
+    $('rb-phone').value = v.phone||'';
+    $('rb-cw').value = v.customW||85; $('rb-ch').value = v.customH||54;
+    $('rb-compact-w').value = $('rb-compact-w-range').value = v.compactW||75;
+    $('rb-compact-h').value = $('rb-compact-h-range').value = v.compactH||30;
+    $('rb-scale').value = v.textScale||100;
+    $('rb-qr').checked = v.showQR !== false;
+    rbLogo = v.logo||'';
+    rbColor = v.color||'#1a56b0';
+    rbRenderLogoPreview();
+    rbRenderSwatches();
+    rbSetFormat(v.format||'cr80');
+  }
+  function rbRenderLogoPreview(){
+    var lp = rbEl('rb-logo-preview');
+    lp.innerHTML = rbLogo ? '<img src="'+rbLogo+'" style="width:100%;height:100%;object-fit:contain;">' : '<span style="opacity:.3;font-size:1.3rem;">🏢</span>';
+  }
+  function rbRenderSwatches(){
+    var box = rbEl('rb-swatches');
+    var html = RB_COLORS.map(function(c){
+      return '<div class="rb-swatch'+(c.toLowerCase()===rbColor.toLowerCase()?' active':'')+'" style="background:'+c+';" onclick="rbPickColor(\''+c+'\')"></div>';
+    }).join('');
+    html += '<input type="color" id="rb-color" value="'+rbColor+'" oninput="rbPickColor(this.value)" style="width:38px;height:30px;border:none;background:none;padding:0;cursor:pointer;" title="Autre couleur">';
+    box.innerHTML = html;
+  }
+  window.rbPickColor = function(c){ rbColor = c; rbRenderSwatches(); rbUpdatePreview(); };
+
+  function rbSetFormat(fmt){
+    rbFormat = fmt;
+    document.querySelectorAll('#rb-format-group .option-btn').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-fmt')===fmt);
+    });
+    rbEl('rb-custom-panel').style.display = (fmt==='custom') ? 'block' : 'none';
+    rbEl('rb-compact-panel').style.display = (fmt==='compact') ? 'block' : 'none';
+    rbUpdatePreview();
+  }
+  window.rbSelectFormat = function(fmt){ rbSetFormat(fmt); };
+  window.rbCustomChange = function(){ rbUpdatePreview(); };
+  window.rbCompactChange = function(src, final){
+    var L = COMPACT_LIMITS, $ = rbEl;
+    var w = parseFloat($('rb-compact-w').value), h = parseFloat($('rb-compact-h').value);
+    if(src==='wr') w = parseFloat($('rb-compact-w-range').value);
+    else if(src==='hr') h = parseFloat($('rb-compact-h-range').value);
+    else if(src==='wn' || src==='hn'){
+      var v = (src==='wn') ? w : h, mn = (src==='wn')?L.wMin:L.hMin, mx = (src==='wn')?L.wMax:L.hMax;
+      if(isNaN(v) || v<mn || v>mx){ if(!final) return; }
+    }
+    w = clampMm(w,L.wMin,L.wMax,75); h = clampMm(h,L.hMin,L.hMax,30);
+    $('rb-compact-w-range').value = w; $('rb-compact-h-range').value = h;
+    if(src!=='wn' || final) $('rb-compact-w').value = w;
+    if(src!=='hn' || final) $('rb-compact-h').value = h;
+    rbUpdatePreview();
+  };
+
+  function rbUpdatePreview(){
+    var pv = rbEl('rb-preview'); if(!pv) return;
+    var f = rbReadForm();
+    var lbl = rbEl('rb-scale-lbl'); if(lbl) lbl.textContent = f.textScale+'%';
+    var d = rbDims(f);
+    pv.innerHTML = rbScaled(buildRichobondHTML(f, true), d.w, d.h, 400);
+    rbRenderQRs(pv);
+    var fd = rbEl('rb-format-display'); if(fd) fd.textContent = rbFormatLabel(f);
+  }
+  window.rbUpdatePreview = rbUpdatePreview;
+
+  window.rbLogoUpload = function(e){
+    var file = e.target.files[0]; if(!file) return;
+    var r = new FileReader();
+    r.onload = function(ev){
+      var img = new Image();
+      img.onload = function(){
+        var ratio = Math.min(400/img.width, 200/img.height, 1);
+        var c = document.createElement('canvas'); c.width = Math.round(img.width*ratio); c.height = Math.round(img.height*ratio);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        rbLogo = c.toDataURL('image/png');
+        rbRenderLogoPreview(); rbUpdatePreview();
+      };
+      img.src = ev.target.result;
+    };
+    r.readAsDataURL(file);
+    e.target.value = '';
+  };
+  window.rbClearLogo = function(){ rbLogo=''; rbRenderLogoPreview(); rbUpdatePreview(); };
+
+  window.rbOpenModal = function(){
+    rbEditId = null;
+    var d = rbLoadDefaults();
+    d.company = ''; d.driver = ''; d.plate = ''; d.phone = ''; d.logo = '';
+    rbFillForm(d);
+    rbEl('rb-modal-title').textContent = '🚛 Nouveau chauffeur';
+    rbEl('rb-modal').classList.add('show');
+  };
+  window.rbCloseModal = function(){ rbEl('rb-modal').classList.remove('show'); };
+
+  window.rbEdit = function(id){
+    if(!rbHasStore()) return;
+    db.transaction([RB_STORE],'readonly').objectStore(RB_STORE).get(id).onsuccess = function(e){
+      var v = e.target.result; if(!v) return;
+      rbEditId = id;
+      rbFillForm(v);
+      rbEl('rb-modal-title').textContent = '✏️ Modifier chauffeur';
+      rbEl('rb-modal').classList.add('show');
+    };
+  };
+
+  window.rbSave = function(){
+    if(!rbHasStore()){ showToast('Base non prête — rechargez la page (F5)','error'); return; }
+    var f = rbReadForm();
+    if(!f.company){ showToast('Société de transport requise','error'); return; }
+    if(!f.driver){ showToast('Nom du chauffeur requis','error'); return; }
+    if(!f.plate){ showToast('Matricule du camion requis','error'); return; }
+    var rec = Object.assign({}, f, { createdAt:new Date().toISOString() });
+    if(rbEditId !== null) rec.id = rbEditId;
+    var tx = db.transaction([RB_STORE],'readwrite');
+    tx.oncomplete = function(){
+      rbSaveDefaults(f);
+      showToast(rbEditId!==null ? 'Chauffeur modifié ✅' : 'Chauffeur créé ✅');
+      rbCloseModal(); rbLoad();
+    };
+    tx.onerror = function(e){ showToast('Erreur : '+(e.target.error||e.target),'error'); };
+    tx.objectStore(RB_STORE).put(rec);
+  };
+
+  // ---- Liste ----
+  function rbLoad(){
+    var grid = rbEl('rb-grid'); if(!grid) return;
+    if(!rbHasStore()) return;
+    db.transaction([RB_STORE],'readonly').objectStore(RB_STORE).getAll().onsuccess = function(e){
+      var all = e.target.result || [];
+      all.sort(function(a,b){ return (b.id||0)-(a.id||0); });
+      var total = all.length;
+      var plates = {}; all.forEach(function(v){ if(v.plate) plates[v.plate.toUpperCase()] = 1; });
+      var navC = rbEl('rb-count'); if(navC) navC.textContent = total;
+      rbEl('rb-total').textContent = total;
+      rbEl('rb-stat-total').textContent = total;
+      rbEl('rb-stat-plates').textContent = Object.keys(plates).length;
+      var s = ((rbEl('rb-search')||{}).value||'').toLowerCase().trim();
+      var list = s ? all.filter(function(v){
+        return (v.driver||'').toLowerCase().indexOf(s)>=0 || (v.plate||'').toLowerCase().indexOf(s)>=0 || (v.phone||'').toLowerCase().indexOf(s)>=0 || (v.company||'').toLowerCase().indexOf(s)>=0;
+      }) : all;
+      var ids = {}; all.forEach(function(v){ ids[v.id]=1; });
+      rbSelected.forEach(function(id){ if(!ids[id]) rbSelected.delete(id); });
+      rbEl('rb-stat-print').textContent = rbSelected.size;
+      var empty = rbEl('rb-empty');
+      if(!list.length){ grid.innerHTML = ''; empty.style.display = total ? 'none' : 'block'; if(total && s) grid.innerHTML = '<div style="color:var(--c-text-muted);padding:20px;">Aucun résultat.</div>'; return; }
+      empty.style.display = 'none';
+      grid.innerHTML = list.map(function(v){
+        var d = rbDims(v), sel = rbSelected.has(v.id);
+        return '<div class="card" style="margin:0;border:1px solid '+(sel?'#e65100':'var(--c-border)')+';background:var(--c-surface);'+(sel?'box-shadow:0 0 0 2px rgba(230,81,0,0.2);':'')+'">'
+          + '<div style="padding:12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--c-border);">'
+            + '<input type="checkbox" '+(sel?'checked':'')+' onchange="rbToggle('+v.id+')">'
+            + '<div style="flex:1;min-width:0;"><div style="font-weight:800;font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escapeHTML(v.driver)+'</div>'
+            + '<div style="font-size:0.75rem;font-weight:700;color:#e65100;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🏢 '+escapeHTML(v.company||'—')+'</div>'
+            + '<div style="font-size:0.75rem;color:var(--c-text-muted);">🚛 '+escapeHTML(v.plate)+(v.phone?' · 📞 '+escapeHTML(v.phone):'')+' · '+escapeHTML(rbFormatLabel(v))+'</div></div>'
+            + '<div style="display:flex;gap:6px;">'
+              + '<button class="btn btn-info btn-sm btn-icon" onclick="rbEdit('+v.id+')" title="Modifier">✏️</button>'
+              + '<button class="btn btn-ghost btn-sm btn-icon" onclick="rbDownload('+v.id+')" title="Télécharger PNG">⬇️</button>'
+              + '<button class="btn btn-danger btn-sm btn-icon" onclick="rbDelete('+v.id+')" title="Supprimer">🗑️</button>'
+            + '</div>'
+          + '</div>'
+          + '<div style="padding:12px;display:flex;justify-content:center;background:repeating-conic-gradient(rgba(128,128,128,0.06) 0% 25%,transparent 0% 50%) 0 0/20px 20px;">'
+            + rbScaled(buildRichobondHTML(v,true), d.w, d.h, 336)
+          + '</div></div>';
+      }).join('');
+      rbRenderQRs(grid);
+    };
+  }
+  window.rbLoad = rbLoad;
+
+  window.rbToggle = function(id){ if(rbSelected.has(id)) rbSelected.delete(id); else rbSelected.add(id); rbLoad(); };
+  window.rbSelectAll = function(){
+    if(!rbHasStore()) return;
+    db.transaction([RB_STORE],'readonly').objectStore(RB_STORE).getAll().onsuccess = function(e){
+      var all = e.target.result||[];
+      if(rbSelected.size === all.length) rbSelected.clear(); else all.forEach(function(v){ rbSelected.add(v.id); });
+      rbLoad();
+    };
+  };
+  window.rbDelete = async function(id){
+    var ok = await showConfirm({title:'Supprimer ce chauffeur ?', message:'Le badge sera supprimé définitivement.', okText:'Supprimer', type:'danger', icon:'🚛'});
+    if(!ok) return;
+    db.transaction([RB_STORE],'readwrite').objectStore(RB_STORE).delete(id).onsuccess = function(){ rbSelected.delete(id); rbLoad(); showToast('Chauffeur supprimé'); };
+  };
+  window.rbDeleteSelected = async function(){
+    if(!rbSelected.size){ showToast('Sélectionnez des chauffeurs','info'); return; }
+    var ok = await showConfirm({title:'Supprimer '+rbSelected.size+' chauffeur(s) ?', message:'Action irréversible.', okText:'Supprimer', type:'danger', icon:'🚛'});
+    if(!ok) return;
+    var tx = db.transaction([RB_STORE],'readwrite');
+    rbSelected.forEach(function(id){ tx.objectStore(RB_STORE).delete(id); });
+    tx.oncomplete = function(){ rbSelected.clear(); rbLoad(); showToast('Supprimés'); };
+  };
+
+  // ---- Téléchargement PNG ----
+  window.rbDownload = function(id){
+    db.transaction([RB_STORE],'readonly').objectStore(RB_STORE).get(id).onsuccess = function(e){
+      var v = e.target.result; if(!v) return;
+      var tmp = document.createElement('div');
+      tmp.style.cssText = 'position:fixed;left:-9999px;top:0;';
+      tmp.innerHTML = buildRichobondHTML(v,true);
+      document.body.appendChild(tmp);
+      rbRenderQRs(tmp);
+      setTimeout(function(){
+        html2canvas(tmp.firstChild,{scale:3,backgroundColor:'#ffffff'}).then(function(c){
+          var a = document.createElement('a');
+          a.download = 'badge-richobond-'+(v.driver||'chauffeur').replace(/\s+/g,'-')+'.png';
+          a.href = c.toDataURL('image/png'); a.click();
+          document.body.removeChild(tmp);
+        }).catch(function(){ document.body.removeChild(tmp); showToast('Erreur export image','error'); });
+      }, 200);
+    };
+  };
+
+  // ---- Impression A4 (placement automatique, formats mixtes acceptés) ----
+  function rbPaginate(list){
+    var PW = 210, PH = 297, M = 8, G = 4;
+    var pages = [], page = [], x = M, y = M, rowH = 0;
+    list.forEach(function(v){
+      var d = rbDims(v), wmm = d.w/RB_MM, hmm = d.h/RB_MM;
+      if(x > M && x + wmm > PW - M + 0.01){ x = M; y += rowH + G; rowH = 0; }
+      if(y + hmm > PH - M + 0.01 && page.length){ pages.push(page); page = []; x = M; y = M; rowH = 0; }
+      page.push({v:v, left:x, top:y});
+      x += wmm + G; rowH = Math.max(rowH, hmm);
+    });
+    if(page.length) pages.push(page);
+    return pages;
+  }
+  function rbShowPrint(list){
+    if(!list.length){ showToast('Aucun chauffeur à imprimer','error'); return; }
+    rbPrintList = list;
+    var pages = rbPaginate(list);
+    rbEl('rb-print-content').innerHTML = pages.map(function(pg){
+      return '<div class="rb-page">'+pg.map(function(it){
+        return '<div style="position:absolute;left:'+it.left.toFixed(2)+'mm;top:'+it.top.toFixed(2)+'mm;">'+buildRichobondHTML(it.v,true)+'</div>';
+      }).join('')+'</div>';
+    }).join('');
+    rbEl('rb-print-count').textContent = list.length+' badge(s) · '+pages.length+' page(s) A4';
+    rbEl('rb-print-modal').classList.add('show');
+    setTimeout(function(){ rbRenderQRs(rbEl('rb-print-content')); }, 50);
+  }
+  window.rbPrintSelected = function(){
+    if(!rbSelected.size){ showToast('Sélectionnez des chauffeurs','info'); return; }
+    db.transaction([RB_STORE],'readonly').objectStore(RB_STORE).getAll().onsuccess = function(e){
+      rbShowPrint((e.target.result||[]).filter(function(v){ return rbSelected.has(v.id); }).sort(function(a,b){return a.id-b.id;}));
+    };
+  };
+  window.rbPrintAll = function(){
+    db.transaction([RB_STORE],'readonly').objectStore(RB_STORE).getAll().onsuccess = function(e){
+      rbShowPrint((e.target.result||[]).sort(function(a,b){return a.id-b.id;}));
+    };
+  };
+  window.addEventListener('afterprint', function(){ document.body.classList.remove('rb-printing'); });
+  window.rbPrint = function(){
+    document.body.classList.add('rb-printing');
+    setTimeout(function(){ window.print(); }, 80);
+  };
+  window.rbExportPDF = function(){
+    var pages = document.querySelectorAll('#rb-print-content .rb-page');
+    if(!pages.length){ showToast('Rien à exporter','error'); return; }
+    showToast('Génération PDF… ⏳','info');
+    var jsPDF = window.jspdf.jsPDF;
+    var pdf = new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+    function add(i){
+      if(i >= pages.length){ pdf.save('badges-richobond.pdf'); showToast('PDF exporté ✅'); return; }
+      html2canvas(pages[i],{scale:3,backgroundColor:'#ffffff',useCORS:true}).then(function(c){
+        if(i>0) pdf.addPage();
+        pdf.addImage(c.toDataURL('image/jpeg',0.97),'JPEG',0,0,210,297);
+        add(i+1);
+      });
+    }
+    setTimeout(function(){ add(0); }, 300);
+  };
+
+  // ---- Excel ----
+  window.rbExportExcel = function(){
+    if(!rbHasStore()) return;
+    db.transaction([RB_STORE],'readonly').objectStore(RB_STORE).getAll().onsuccess = function(e){
+      var rows = [['Société de transport','Client','Chauffeur','Matricule camion','Téléphone','Format','Largeur (mm)','Hauteur (mm)']];
+      (e.target.result||[]).forEach(function(v){
+        var d = rbDims(v);
+        rows.push([v.company||'', v.client||'', v.driver||'', v.plate||'', v.phone||'', v.format||'cr80', Math.round(d.w/RB_MM*10)/10, Math.round(d.h/RB_MM*10)/10]);
+      });
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Chauffeurs');
+      XLSX.writeFile(wb, 'chauffeurs-richobond-'+new Date().toISOString().split('T')[0]+'.xlsx');
+    };
+  };
+  function rbNorm(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+  window.rbImportExcel = function(ev){
+    var file = ev.target.files[0]; if(!file) return;
+    var r = new FileReader();
+    r.onload = function(e){
+      try{
+        var wb = XLSX.read(e.target.result, {type:'array'});
+        var rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {defval:''});
+        var d = rbLoadDefaults(); var logo = '';
+        var recs = [];
+        rows.forEach(function(row){
+          var o = {company:'', client:d.client||'', driver:'', plate:'', phone:''};
+          Object.keys(row).forEach(function(key){
+            var nk = rbNorm(key), val = String(row[key]).trim();
+            if(/client|marchandise/.test(nk)) o.client = val;
+            else if(/societe|company|entreprise|transport/.test(nk)) o.company = val;
+            else if(/matricule|camion|plaque|immat/.test(nk)) o.plate = val;
+            else if(/tel|phone|gsm|mobile/.test(nk)) o.phone = val;
+            else if(/chauffeur|nom|driver|conducteur/.test(nk)) o.driver = val;
+          });
+          if(!o.driver || !o.plate || !o.company) return;
+          recs.push(Object.assign({}, d, {logo:logo, createdAt:new Date().toISOString()}, o));
+        });
+        if(!recs.length){ showToast('Aucune ligne valide (colonnes : Société de transport, Chauffeur, Matricule, Téléphone)','error'); return; }
+        var tx = db.transaction([RB_STORE],'readwrite');
+        recs.forEach(function(rec){ tx.objectStore(RB_STORE).add(rec); });
+        tx.oncomplete = function(){ rbLoad(); showToast(recs.length+' chauffeur(s) importé(s) ✅'); };
+      }catch(err){ showToast('Fichier illisible : '+err.message,'error'); }
+    };
+    r.readAsArrayBuffer(file);
+    ev.target.value = '';
+  };
 
 })();
 </script>

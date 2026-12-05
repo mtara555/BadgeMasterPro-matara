@@ -8,6 +8,13 @@ Fonctionne entièrement dans le navigateur (PWA), sans serveur. Idéale pour :
 - Événements & séminaires
 - Gestion des visiteurs
 
+## Nouveauté v6.5 : Chauffeurs RICHOBOND
+
+- Nouvel écran **🚛 Chauffeurs RICHOBOND** (menu latéral) : badge avec la **société de transport sur la bande (RICHOBOND = client)**, le **nom du chauffeur**, le **matricule du camion** et le **téléphone**.
+- Mêmes formats que le reste de l'application : **CR80, CR79, CR100, 8.5×9, Perso. (20–300 mm), Compact (70–80 × 25–35 mm)**.
+- Couleur de bande, logo optionnel, taille du texte et QR code réglables ; import / export Excel ; planche A4 (formats mixtes) ; export PDF et PNG.
+- Nouveau store IndexedDB `chauffeurs` (base v4, données existantes conservées) inclus dans la sauvegarde JSON.
+
 ## Nouveautés v6.1 Professional
 
 - ✅ **Page Paramètres** complète (organisation, logo, options d'impression)
