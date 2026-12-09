@@ -5326,7 +5326,7 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
             var nk = rbNorm(key), val = String(row[key]).trim();
             if(/client|marchandise/.test(nk)) o.client = val;
             else if(/societe|company|entreprise|transport/.test(nk)) o.company = val;
-            else if(/matricule|camion|plaque|immat/.test(nk)) o.plate = val;
+            else if(/matricule|camion|plaque|immat|vehicule/.test(nk)) o.plate = val;
             else if(/tel|phone|gsm|mobile/.test(nk)) o.phone = val;
             else if(/chauffeur|nom|driver|conducteur/.test(nk)) o.driver = val;
           });
