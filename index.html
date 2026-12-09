@@ -2360,6 +2360,9 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
         <div class="btn-group print-ctrl" style="margin-bottom:14px;">
           <button class="btn btn-success btn-sm" onclick="rbPrint()">🖨️ Imprimer</button>
           <button class="btn btn-pdf btn-sm" onclick="rbExportPDF()">📄 Export PDF</button>
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:600;cursor:pointer;">
+            <input type="checkbox" id="rb-group8" checked onchange="rbRegroup()"> Grouper 8 par page A4 (hauteur &lt; 7 cm)
+          </label>
           <span id="rb-print-count" style="font-size:0.78rem;color:var(--c-text-muted);margin-left:auto;"></span>
         </div>
       </div>
@@ -5208,10 +5211,35 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
   };
 
   // ---- Impression A4 (placement automatique, formats mixtes acceptés) ----
+  // Regroupement : 8 badges par page A4 (grille 2 colonnes x 4 lignes) pour les badges
+  // dont la hauteur est inférieure à 7 cm. Les autres restent en placement libre.
+  var RB_GROUP_MAX_H = 70;   // mm (strictement inférieur)
+  var RB_GROUP_COLS = 2, RB_GROUP_ROWS = 4;
+  function rbGroupEnabled(){ var c = rbEl('rb-group8'); return c ? c.checked : true; }
   function rbPaginate(list){
     var PW = 210, PH = 297, M = 8, G = 4;
-    var pages = [], page = [], x = M, y = M, rowH = 0;
+    var GM = 6; // marge de la grille 2x4
+    var cellW = (PW - 2*GM)/RB_GROUP_COLS, cellH = (PH - 2*GM)/RB_GROUP_ROWS;
+    var group = rbGroupEnabled();
+    var grouped = [], others = [];
     list.forEach(function(v){
+      var d = rbDims(v), wmm = d.w/RB_MM, hmm = d.h/RB_MM;
+      if(group && hmm < RB_GROUP_MAX_H && wmm <= cellW) grouped.push(v); else others.push(v);
+    });
+    var pages = [];
+    // 1) badges < 7 cm : 8 par page, centrés dans leur case
+    for(var i=0; i<grouped.length; i += RB_GROUP_COLS*RB_GROUP_ROWS){
+      var pg = [];
+      grouped.slice(i, i + RB_GROUP_COLS*RB_GROUP_ROWS).forEach(function(v, k){
+        var d = rbDims(v), wmm = d.w/RB_MM, hmm = d.h/RB_MM;
+        var col = k % RB_GROUP_COLS, row = Math.floor(k / RB_GROUP_COLS);
+        pg.push({v:v, left: GM + col*cellW + (cellW - wmm)/2, top: GM + row*cellH + (cellH - hmm)/2});
+      });
+      pages.push(pg);
+    }
+    // 2) autres formats : placement libre (comportement d'origine)
+    var page = [], x = M, y = M, rowH = 0;
+    others.forEach(function(v){
       var d = rbDims(v), wmm = d.w/RB_MM, hmm = d.h/RB_MM;
       if(x > M && x + wmm > PW - M + 0.01){ x = M; y += rowH + G; rowH = 0; }
       if(y + hmm > PH - M + 0.01 && page.length){ pages.push(page); page = []; x = M; y = M; rowH = 0; }
@@ -5221,6 +5249,7 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
     if(page.length) pages.push(page);
     return pages;
   }
+  window.rbRegroup = function(){ if(rbPrintList.length) rbShowPrint(rbPrintList); };
   function rbShowPrint(list){
     if(!list.length){ showToast('Aucun chauffeur à imprimer','error'); return; }
     rbPrintList = list;
