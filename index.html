@@ -943,6 +943,7 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
 .rb-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;box-sizing:border-box;overflow:hidden;background:#fff;}
 .rb-name{font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em;}
 .rb-role{color:#5a5a5a;font-weight:600;border-left:3px solid;padding-left:6px;line-height:1.2;letter-spacing:.05em;text-transform:uppercase;align-self:flex-start;}
+.rb-service{display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#ffd600;color:#222;font-weight:800;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;line-height:1;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
 .rb-pill{align-self:flex-start;display:inline-flex;align-items:center;gap:.6em;background:#f5f5f7;border:1px solid #e6e6ea;border-radius:6px;white-space:nowrap;max-width:100%;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
 .rb-pill b{font-weight:800;text-transform:uppercase;letter-spacing:.03em;}
 .rb-pill span{font-weight:800;color:#111;letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis;}
@@ -2257,7 +2258,14 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
             <input type="text" id="rb-client" value="RICHOBOND" placeholder="RICHOBOND" oninput="rbUpdatePreview()">
           </div>
           <div class="form-group">
-            <label>👤 Nom du chauffeur *</label>
+            <label>🧰 Fonction (aide chauffeur = bande orange)</label>
+            <select id="rb-role" onchange="rbUpdatePreview()">
+              <option value="chauffeur">🚛 Chauffeur</option>
+              <option value="aide">🧰 Aide chauffeur (bande orange)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>👤 Nom du chauffeur / de l'aide *</label>
             <input type="text" id="rb-driver" placeholder="Ex : Mohamed BOUSSOUF" oninput="rbUpdatePreview()">
           </div>
           <div class="form-grid">
@@ -2361,7 +2369,7 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
           <button class="btn btn-success btn-sm" onclick="rbPrint()">🖨️ Imprimer</button>
           <button class="btn btn-pdf btn-sm" onclick="rbExportPDF()">📄 Export PDF</button>
           <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:600;cursor:pointer;">
-            <input type="checkbox" id="rb-group8" checked onchange="rbRegroup()"> Grouper 8 par page A4 (hauteur &lt; 7 cm)
+            <input type="checkbox" id="rb-group8" checked onchange="rbRegroup()"> Grouper 8 par page A4 (hauteur ≤ 7 cm)
           </label>
           <span id="rb-print-count" style="font-size:0.78rem;color:var(--c-text-muted);margin-left:auto;"></span>
         </div>
@@ -4857,6 +4865,7 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
   // ====================================================================
   var RB_STORE = 'chauffeurs';
   var RB_MM = 3.7795;
+  var RB_AIDE_COLOR = '#f57c00';   // bande orange des aides chauffeurs
   var RB_COLORS = ['#1a56b0','#0d47a1','#c62828','#e65100','#2e7d32','#212121'];
   var RB_DEFAULTS = { client:'RICHOBOND', color:'#1a56b0', format:'cr80', customW:85, customH:54, compactW:75, compactH:30, textScale:100, showQR:true };
   var rbEditId = null;
@@ -4906,15 +4915,17 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
 
   // ---- Construction du badge (HTML) ----
   function rbQrText(v){
-    return (v.company||'')+'|CLIENT:'+(v.client||'')+'|CHAUFFEUR:'+(v.driver||'')+'|CAMION:'+(v.plate||'')+'|TEL:'+(v.phone||'');
+    return (v.company||'')+'|CLIENT:'+(v.client||'')+'|CHAUFFEUR:'+(v.driver||'')+'|CAMION:'+(v.plate||'')+'|TEL:'+(v.phone||'')+(v.role==='aide' ? '|FONCTION:AIDE CHAUFFEUR' : '');
   }
   function buildRichobondHTML(v, withQR){
     var d = rbDims(v), w = d.w, h = d.h;
-    var color = v.color || '#1a56b0';
+    var isAide = (v.role === 'aide');
+    var color = isAide ? RB_AIDE_COLOR : (v.color || '#1a56b0');
     var k = (parseInt(v.textScale,10)||100)/100;
     var company = (v.company||'SOCIÉTÉ DE TRANSPORT').toUpperCase();
     var bh = Math.round(Math.min(h*0.26, w*0.2));
-    var hb = h - bh;
+    var sb = Math.max(12, Math.round(h*0.085));   // hauteur de la bande jaune du bas
+    var hb = h - bh - sb;
     var pad = Math.max(5, Math.round(Math.min(w,h)*0.05));
     var showQR = (v.showQR !== false) && withQR !== false;
     var q = showQR ? Math.round(Math.min(hb*0.42, w*0.2)) : 0;
@@ -4929,7 +4940,7 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
     var maxTextW = w*0.92 - (v.logo ? logoBoxW+8 : 0);
     bf = Math.max(6, Math.min(bf, maxTextW/(company.length*0.72)));
     var pillMax = q ? ('calc(100% - '+(q+Math.round(pad*1.2))+'px)') : '100%';
-    var driver = v.driver || 'Nom du chauffeur';
+    var driver = v.driver || (isAide ? "Nom de l'aide chauffeur" : 'Nom du chauffeur');
     var plate = v.plate || '— — —';
     var phone = v.phone || '';
     var pillPad = Math.max(2, Math.round(vf*0.28))+'px '+Math.max(4, Math.round(vf*0.5))+'px';
@@ -4937,14 +4948,15 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
       ? '<div class="rb-logo" style="height:'+logoH+'px;max-width:'+logoBoxW+'px;"><img src="'+v.logo+'" alt=""></div>' : '';
     var pills = '<div class="rb-pill" style="font-size:'+vf+'px;padding:'+pillPad+';max-width:'+pillMax+';"><b style="color:'+color+';font-size:'+(lf*1.05)+'px;">Matricule</b><span>'+escapeHTML(plate)+'</span></div>';
     if(phone) pills += '<div class="rb-pill" style="font-size:'+vf+'px;padding:'+pillPad+';max-width:'+pillMax+';"><b style="color:'+color+';font-size:'+(lf*1.05)+'px;">Tél.</b><span>'+escapeHTML(phone)+'</span></div>';
-    var qrBox = q ? '<div class="rb-qr" data-qr="'+encodeURIComponent(rbQrText(v))+'" data-size="'+(q-6)+'" style="width:'+q+'px;height:'+q+'px;right:'+Math.round(pad*0.8)+'px;bottom:'+Math.round(pad*0.8)+'px;"></div>' : '';
+    var qrBox = q ? '<div class="rb-qr" data-qr="'+encodeURIComponent(rbQrText(v))+'" data-size="'+(q-6)+'" style="width:'+q+'px;height:'+q+'px;right:'+Math.round(pad*0.8)+'px;bottom:'+(sb+Math.round(pad*0.8))+'px;"></div>' : '';
     return '<div class="rb-badge" style="width:'+w+'px;height:'+h+'px;">'
       + '<div class="rb-band" style="height:'+bh+'px;background:'+color+';font-size:'+bf+'px;">'+logoHtml+'<span>'+escapeHTML(company)+'</span></div>'
       + '<div class="rb-body" style="padding:'+pad+'px;">'
         + '<div class="rb-name" style="font-size:'+nf+'px;color:'+color+';">'+escapeHTML(driver)+'</div>'
-        + '<div class="rb-role" style="font-size:'+lf+'px;border-left-color:'+color+';">'+(v.client ? 'Transport '+escapeHTML(v.client) : 'Chauffeur')+'</div>'
+        + '<div class="rb-role" style="font-size:'+lf+'px;border-left-color:'+color+';">'+(isAide ? ('Aide chauffeur'+(v.client ? ' · '+escapeHTML(v.client) : '')) : (v.client ? 'Transport '+escapeHTML(v.client) : 'Chauffeur'))+'</div>'
         + pills
       + '</div>'
+      + '<div class="rb-service" style="height:'+sb+'px;font-size:'+Math.max(6, Math.round(sb*0.56))+'px;">À VOTRE SERVICE</div>'
       + qrBox
     + '</div>';
   }
@@ -4979,6 +4991,7 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
     return {
       company: ($('rb-company').value||'').trim(),
       client: ($('rb-client').value||'').trim(),
+      role: ($('rb-role').value==='aide') ? 'aide' : 'chauffeur',
       driver: ($('rb-driver').value||'').trim(),
       plate: ($('rb-plate').value||'').trim(),
       phone: ($('rb-phone').value||'').trim(),
@@ -4997,6 +5010,7 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
     var $ = rbEl;
     $('rb-company').value = v.company||'';
     $('rb-client').value = (v.client===undefined) ? 'RICHOBOND' : v.client;
+    $('rb-role').value = (v.role==='aide') ? 'aide' : 'chauffeur';
     $('rb-driver').value = v.driver||'';
     $('rb-plate').value = v.plate||'';
     $('rb-phone').value = v.phone||'';
@@ -5136,7 +5150,7 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
       rbEl('rb-stat-plates').textContent = Object.keys(plates).length;
       var s = ((rbEl('rb-search')||{}).value||'').toLowerCase().trim();
       var list = s ? all.filter(function(v){
-        return (v.driver||'').toLowerCase().indexOf(s)>=0 || (v.plate||'').toLowerCase().indexOf(s)>=0 || (v.phone||'').toLowerCase().indexOf(s)>=0 || (v.company||'').toLowerCase().indexOf(s)>=0;
+        return (v.driver||'').toLowerCase().indexOf(s)>=0 || (v.plate||'').toLowerCase().indexOf(s)>=0 || (v.phone||'').toLowerCase().indexOf(s)>=0 || (v.company||'').toLowerCase().indexOf(s)>=0 || (v.role==='aide' && 'aide chauffeur'.indexOf(s)>=0);
       }) : all;
       var ids = {}; all.forEach(function(v){ ids[v.id]=1; });
       rbSelected.forEach(function(id){ if(!ids[id]) rbSelected.delete(id); });
@@ -5150,7 +5164,7 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
           + '<div style="padding:12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--c-border);">'
             + '<input type="checkbox" '+(sel?'checked':'')+' onchange="rbToggle('+v.id+')">'
             + '<div style="flex:1;min-width:0;"><div style="font-weight:800;font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escapeHTML(v.driver)+'</div>'
-            + '<div style="font-size:0.75rem;font-weight:700;color:#e65100;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🏢 '+escapeHTML(v.company||'—')+'</div>'
+            + '<div style="font-size:0.75rem;font-weight:700;color:#e65100;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🏢 '+escapeHTML(v.company||'—')+(v.role==='aide' ? ' · 🧰 Aide chauffeur' : '')+'</div>'
             + '<div style="font-size:0.75rem;color:var(--c-text-muted);">🚛 '+escapeHTML(v.plate)+(v.phone?' · 📞 '+escapeHTML(v.phone):'')+' · '+escapeHTML(rbFormatLabel(v))+'</div></div>'
             + '<div style="display:flex;gap:6px;">'
               + '<button class="btn btn-info btn-sm btn-icon" onclick="rbEdit('+v.id+')" title="Modifier">✏️</button>'
@@ -5213,18 +5227,18 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
   // ---- Impression A4 (placement automatique, formats mixtes acceptés) ----
   // Regroupement : 8 badges par page A4 (grille 2 colonnes x 4 lignes) pour les badges
   // dont la hauteur est inférieure à 7 cm. Les autres restent en placement libre.
-  var RB_GROUP_MAX_H = 70;   // mm (strictement inférieur)
+  var RB_GROUP_MAX_H = 70.5; // mm : 7 cm inclus (tolérance d'arrondi px→mm)
   var RB_GROUP_COLS = 2, RB_GROUP_ROWS = 4;
   function rbGroupEnabled(){ var c = rbEl('rb-group8'); return c ? c.checked : true; }
   function rbPaginate(list){
     var PW = 210, PH = 297, M = 8, G = 4;
-    var GM = 6; // marge de la grille 2x4
+    var GM = 4; // marge de la grille 2x4
     var cellW = (PW - 2*GM)/RB_GROUP_COLS, cellH = (PH - 2*GM)/RB_GROUP_ROWS;
     var group = rbGroupEnabled();
     var grouped = [], others = [];
     list.forEach(function(v){
       var d = rbDims(v), wmm = d.w/RB_MM, hmm = d.h/RB_MM;
-      if(group && hmm < RB_GROUP_MAX_H && wmm <= cellW) grouped.push(v); else others.push(v);
+      if(group && hmm <= RB_GROUP_MAX_H && wmm <= cellW) grouped.push(v); else others.push(v);
     });
     var pages = [];
     // 1) badges < 7 cm : 8 par page, centrés dans leur case
@@ -5300,10 +5314,10 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
   window.rbExportExcel = function(){
     if(!rbHasStore()) return;
     db.transaction([RB_STORE],'readonly').objectStore(RB_STORE).getAll().onsuccess = function(e){
-      var rows = [['Société de transport','Client','Chauffeur','Matricule camion','Téléphone','Format','Largeur (mm)','Hauteur (mm)']];
+      var rows = [['Société de transport','Client','Chauffeur','Matricule camion','Téléphone','Fonction','Format','Largeur (mm)','Hauteur (mm)']];
       (e.target.result||[]).forEach(function(v){
         var d = rbDims(v);
-        rows.push([v.company||'', v.client||'', v.driver||'', v.plate||'', v.phone||'', v.format||'cr80', Math.round(d.w/RB_MM*10)/10, Math.round(d.h/RB_MM*10)/10]);
+        rows.push([v.company||'', v.client||'', v.driver||'', v.plate||'', v.phone||'', (v.role==='aide' ? 'Aide chauffeur' : 'Chauffeur'), v.format||'cr80', Math.round(d.w/RB_MM*10)/10, Math.round(d.h/RB_MM*10)/10]);
       });
       var wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Chauffeurs');
@@ -5321,13 +5335,14 @@ input[type=range] { width: 100%; accent-color: var(--c-primary); cursor: pointer
         var d = rbLoadDefaults(); var logo = '';
         var recs = [];
         rows.forEach(function(row){
-          var o = {company:'', client:d.client||'', driver:'', plate:'', phone:''};
+          var o = {company:'', client:d.client||'', driver:'', plate:'', phone:'', role:'chauffeur'};
           Object.keys(row).forEach(function(key){
             var nk = rbNorm(key), val = String(row[key]).trim();
             if(/client|marchandise/.test(nk)) o.client = val;
             else if(/societe|company|entreprise|transport/.test(nk)) o.company = val;
             else if(/matricule|camion|plaque|immat|vehicule/.test(nk)) o.plate = val;
             else if(/tel|phone|gsm|mobile/.test(nk)) o.phone = val;
+            else if(/fonction|poste|role/.test(nk)) o.role = /aide|assistant|convoyeur/.test(rbNorm(val)) ? 'aide' : 'chauffeur';
             else if(/chauffeur|nom|driver|conducteur/.test(nk)) o.driver = val;
           });
           if(!o.driver || !o.plate || !o.company) return;
